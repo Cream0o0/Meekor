@@ -1,0 +1,24 @@
+//when develop use upper
+// {
+//   "compilerOptions": {
+//     "sourceMap": true,
+//     "outDir": "dist",
+//     "lib": ["esnext"],
+//     "esModuleInterop": true,
+//     "skipLibCheck": true
+//   }
+// }
+// when deploy use below
+{
+  "compilerOptions": {
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": false,
+    "lib": ["esnext"],
+    "esModuleInterop": true,
+    "declaration": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
+}

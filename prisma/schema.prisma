@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Group {
+  id    String @id @unique
+  // users String[]
+  users User[]
+  // bill_id Int
+  bills Bill[]
+}
+
+model User {
+  user_id      String
+  display_name String
+  picture_url  String @default("")
+  group        Group  @relation(fields: [group_id], references: [id])
+  group_id     String
+
+  @@unique([user_id, group_id])
+}
+
+model Bill {
+  id         Int      @id @unique @default(autoincrement())
+  name       String
+  created_at DateTime @default(now())
+  total      Float
+  status     String
+  owner_id   String
+
+  monthly    Monthly? @relation(fields: [monthly_id], references: [id])
+  monthly_id Int?     @unique
+  // monthly Monthly?
+
+  payment    Payment @relation(fields: [payment_id], references: [id])
+  payment_id Int     @unique
+  // payment Payment?
+
+  debts Debt[]
+
+  items Item[]
+
+  group    Group  @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  group_id String
+}
+
+model Debt {
+  bill    Bill   @relation(fields: [bill_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bill_id Int
+  user_id String
+  amount  Float
+  status  String
+  slip    String @default("")
+
+  @@id([bill_id, user_id])
+}
+
+model Payment {
+  id             Int    @id @unique @default(autoincrement())
+  qr_code        String
+  bank_info      String
+  account_name   String
+  account_number String
+  bill           Bill?
+}
+
+model Monthly {
+  id         Int      @id @unique @default(autoincrement())
+  start_date DateTime
+  round      Int
+  bill       Bill?
+  // bill_id    Int? @unique
+  // bill Bill? @relation(fields: [bill_id], references: [id])
+}
+
+model Item {
+  bill    Bill     @relation(fields: [bill_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bill_id Int
+  name    String
+  price   Float
+  users   String[]
+
+  @@unique([bill_id, name])
+}
